@@ -1,0 +1,17 @@
+{
+  "name": "ipad-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rotating wall dashboard for an old iPad Pro",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "ical-expander": "^3.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

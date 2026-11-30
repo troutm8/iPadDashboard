@@ -1,0 +1,10 @@
+{
+  "name": "Home Dashboard",
+  "short_name": "Dashboard",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0e11",
+  "theme_color": "#0b0e11",
+  "icons": [{ "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }]
+}
