@@ -241,6 +241,8 @@
   const calPanel = panels.find((p) => p.type === 'calendar');
   let calEvents = null;
   let calNotice = ['Loading calendar', ''];
+  let calTouchedAt = 0; // last time someone scrolled today's list by hand
+  const CAL_IDLE = 2 * MIN; // after this long untouched, the list goes back to following the day
 
   const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -292,6 +294,9 @@
 
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const oldList = calPanel.el.querySelector('.events');
+    const keptScroll = oldList ? oldList.scrollTop : 0;
+    let ul = null;
 
     const left = h('div', 'today');
     const date = h('div', 'today-date');
@@ -302,8 +307,8 @@
     const todays = eventsOn(today);
     if (!todays.length) left.appendChild(h('div', 'empty', 'Nothing on the calendar today.'));
     else {
-      const ul = h('ul', 'events');
-      todays.slice(0, 8).forEach((e) => {
+      ul = h('ul', 'events');
+      todays.forEach((e) => {
         const s = new Date(e.start);
         const f = new Date(e.end);
         const carried = !e.allDay && s < today;
@@ -314,6 +319,12 @@
         li.append(h('div', 'ev-time', e.allDay ? 'All day' : carried ? 'Until ' + shortTime(f) : fmtTime.format(s)), body);
         ul.appendChild(li);
       });
+      // A touch or a wheel means a person is reading: hold this panel and leave the list where they put it.
+      const touched = () => { calTouchedAt = shownAt = Date.now(); if (paused) pausedAt = shownAt; };
+      ul.addEventListener('touchstart', touched, { passive: true });
+      ul.addEventListener('touchmove', touched, { passive: true });
+      ul.addEventListener('wheel', touched, { passive: true });
+      ul.addEventListener('scroll', () => fadeEdges(ul), { passive: true });
       left.appendChild(ul);
     }
 
@@ -342,6 +353,24 @@
     const grid = h('div', 'cal');
     grid.append(left, week);
     calPanel.el.replaceChildren(grid);
+
+    if (ul) {
+      if (Date.now() - calTouchedAt < CAL_IDLE) ul.scrollTop = keptScroll;
+      else {
+        // Left alone, a long day keeps what is happening now or next in view.
+        const next = ul.querySelector('.ev:not(.past):not(.allday)');
+        const below = next && next.offsetTop + next.offsetHeight > ul.clientHeight;
+        ul.scrollTop = below ? next.offsetTop : 0;
+      }
+      fadeEdges(ul);
+    }
+  }
+
+  /** Soften whichever edge of today's list has more events beyond it. */
+  function fadeEdges(ul) {
+    const more = ul.scrollHeight - ul.clientHeight - ul.scrollTop;
+    ul.style.setProperty('--fade-top', ul.scrollTop > 1 ? '28px' : '0px');
+    ul.style.setProperty('--fade-bottom', more > 1 ? '28px' : '0px');
   }
 
   // ------------------------------------------------------------------ boot
