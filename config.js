@@ -9,6 +9,7 @@ window.DASHBOARD_CONFIG = {
     { id: 'weather', type: 'weather', title: 'Weather', seconds: 30 },
     { id: 'barracuda', type: 'frame', title: 'Barracuda', url: 'https://barracuda-dashboard.vercel.app/' },
     { id: 'sharks', type: 'frame', title: 'Sharks', url: 'https://sharks-dashboard-tawny.vercel.app/' },
+    { id: 'sealions', type: 'frame', title: 'Sea Lions', url: 'https://sealions-dashboard.vercel.app/' },
     { id: 'cabin', type: 'frame', title: 'Cabin', url: 'https://cabin-conditions.vercel.app/' },
     { id: 'volleyball', type: 'frame', title: 'Volleyball', url: 'https://ncaa-womens-volleyball.vercel.app/' },
   ],
